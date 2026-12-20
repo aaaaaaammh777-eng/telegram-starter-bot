@@ -1,3 +1,4 @@
+
 import { Keyboard } from "grammy";
 
 export function registerCommands(bot) {
@@ -5,11 +6,11 @@ export function registerCommands(bot) {
     .text("🔐 حماية الحسابات")
     .text("🎙️ تعديل الصوت")
     .row()
-    .text("📨 النشر في الخاص")
-    .text("🔗 ربط حسابي")
+    .text("📨 النشر المحدد")
+    .text("📢 النشر الجماعي")
     .row()
-    .text("📖 كيفية استخدام البوت")
-    .text("🎭 تقليد شخصية")
+    .text("🔗 ربط حسابي")
+    .text("📖 كيفية الاستخدام")
     .resized();
 
   bot.command("start", async (ctx) => {
@@ -19,27 +20,31 @@ export function registerCommands(bot) {
     );
   });
 
-  bot.hears("🔐 حماية الحسابات", (ctx) =>
-    ctx.reply("🔐 إرشادات حماية حسابك.")
-  );
+  bot.hears("🔐 حماية الحسابات", async (ctx) => {
+    await ctx.reply("🔐 أدوات وإرشادات حماية الحسابات.");
+  });
 
-  bot.hears("🎙️ تعديل الصوت", (ctx) =>
-    ctx.reply("🎙️ خدمة تعديل الصوت قيد التطوير.")
-  );
+  bot.hears("🎙️ تعديل الصوت", async (ctx) => {
+    await ctx.reply("🎙️ خدمة تعديل الصوت قيد التطوير.");
+  });
 
-  bot.hears("📨 النشر في الخاص", (ctx) =>
-    ctx.reply("📨 النشر للمحادثات التي اخترتها ووافقت على استقبال رسائلك.")
-  );
+  bot.hears("📨 النشر المحدد", async (ctx) => {
+    await ctx.reply("📨 ستتمكن من اختيار المحادثات التي وافقت على استقبال رسائلك.");
+  });
 
-  bot.hears("🔗 ربط حسابي", (ctx) =>
-    ctx.reply("🔗 الربط الآمن للحساب قيد التطوير.")
-  );
+  bot.hears("📢 النشر الجماعي", async (ctx) => {
+    await ctx.reply("📢 النشر للمستلمين الموافقين فقط.");
+  });
 
-  bot.hears("📖 كيفية استخدام البوت", (ctx) =>
-    ctx.reply("📖 اختر الخدمة من القائمة الرئيسية.")
-  );
+  bot.hears("🔗 ربط حسابي", async (ctx) => {
+    await ctx.reply(
+      "🔗 ربط حسابك في DAHAR\n\n" +
+      "ميزة الربط الآمن قيد التجهيز.\n\n" +
+      "⚠️ لا ترسل رمز الدخول أو كلمة مرور التحقق بخطوتين داخل البوت."
+    );
+  });
 
-  bot.hears("🎭 تقليد شخصية", (ctx) =>
-    ctx.reply("🎭 اختر شخصية خيالية لنحاكي أسلوبها.")
-  );
+  bot.hears("📖 كيفية الاستخدام", async (ctx) => {
+    await ctx.reply("📖 اختر الخدمة من القائمة الرئيسية.");
+  });
 }
