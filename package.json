@@ -13,7 +13,9 @@
   "dependencies": {
     "dependencies": {
   
-  "telegram": "^2.26.22"
+  "dependencies": {
+  "grammy": "^1.30.0"
+  }
     }
   },
   "license": "MIT"
