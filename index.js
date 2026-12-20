@@ -47,7 +47,7 @@ async function main() {
     process.exit(1)
   }
   console.log(`[bot] logged in as @${me.username} (${mode} mode)`)
-
+if (mode !== "webhook") startWebServer()
   if (mode === "webhook") {
     const url = (process.env.WEBHOOK_URL || "").trim().replace(/\/$/, "")
     if (!url.startsWith("https://")) {
