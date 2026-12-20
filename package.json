@@ -1,7 +1,8 @@
+
 {
   "name": "fadehost-telegram-starter-bot",
   "version": "1.0.0",
-  "description": "A Telegram bot starter: commands, an inline button, an echo, polling or webhook mode. Hosted by FadeHost.",
+  "description": "DAHAR BOT",
   "type": "module",
   "main": "index.js",
   "scripts": {
@@ -11,12 +12,8 @@
     "node": ">=20"
   },
   "dependencies": {
-    "dependencies": {
-  
-  "dependencies": {
-  "grammy": "^1.30.0"
-  }
-    }
+    "grammy": "^1.30.0",
+    "telegram": "^2.26.22"
   },
   "license": "MIT"
 }
