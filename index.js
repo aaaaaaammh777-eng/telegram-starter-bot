@@ -9,6 +9,7 @@
 // Handlers live in src/commands.js. This file only wires things up.
 
 import http from "node:http"
+import crypto from "node:crypto"
 import { Bot, webhookCallback } from "grammy"
 import { registerCommands } from "./src/commands.js"
 import { startWebServer } from "./src/web-server.js"
