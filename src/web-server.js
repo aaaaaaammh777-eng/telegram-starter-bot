@@ -1,6 +1,7 @@
 
 import http from "node:http";
-
+import { verifyTelegramWebApp } from "./telegram-auth.js";
+import { addUser } from "./database.js";
 export function startWebServer() {
   const server = http.createServer((req, res) => {
     res.writeHead(200, {
