@@ -3,51 +3,70 @@ import http from "node:http";
 import { verifyTelegramWebApp } from "./telegram-auth.js";
 import { addUser } from "./database.js";
 
+function sendJson(res, status, data) {
+  res.writeHead(status, {
+    "Content-Type": "application/json; charset=utf-8",
+    "Cache-Control": "no-store"
+  });
+  res.end(JSON.stringify(data));
+}
+
 async function readRequestBody(req) {
   let body = "";
-  
+
   for await (const chunk of req) {
     body += chunk;
-
     if (body.length > 16000) {
-      throw new Error("حجم الطلب كبير");
+      throw new Error("Request too large");
     }
   }
 
   return JSON.parse(body);
 }
 
-function sendJson(res, status, data) {
-  res.writeHead(status, {
-    "Content-Type": "application/json; charset=utf-8"
-  });
-
-  res.end(JSON.stringify(data));
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 export function startWebServer() {
-  const server = http.createServer((req, res) => {
+  const server = http.createServer(async (req, res) => {
+    if (req.method === "POST" && req.url === "/api/auth") {
+      try {
+        const body = await readRequestBody(req);
+        const user = verifyTelegramWebApp(body.initData);
+
+        await addUser(user.id);
+
+        return sendJson(res, 200, {
+          success: true,
+          user: {
+            id: user.id,
+            firstName: user.firstName,
+            username: user.username
+          }
+        });
+      } catch (error) {
+        console.error("[AUTH]", error.message);
+        return sendJson(res, 401, {
+          success: false,
+          message: "تعذر التحقق من هوية Telegram"
+        });
+      }
+    }
+
+    if (req.method === "GET" && req.url === "/api/health") {
+      return sendJson(res, 200, {
+        success: true,
+        service: "DAHAR BOT"
+      });
+    }
+
+    if (req.method !== "GET" || req.url !== "/") {
+      return sendJson(res, 404, {
+        success: false,
+        message: "الصفحة غير موجودة"
+      });
+    }
+
     res.writeHead(200, {
-      "Content-Type": "text/html; charset=utf-8"
+      "Content-Type": "text/html; charset=utf-8",
+      "Cache-Control": "no-store"
     });
 
     res.end(`<!DOCTYPE html>
@@ -59,9 +78,7 @@ export function startWebServer() {
 <title>DAHAR BOT</title>
 
 <style>
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
@@ -74,7 +91,6 @@ body {
   overflow-x: hidden;
 }
 
-/* الخلفية المتحركة */
 .background {
   position: fixed;
   inset: 0;
@@ -90,7 +106,6 @@ body {
   to { filter: brightness(1.3); }
 }
 
-/* الوميض */
 .flash {
   position: fixed;
   inset: 0;
@@ -107,7 +122,6 @@ body {
   44% { opacity: .025; }
 }
 
-/* الهالة البنفسجية */
 .glow {
   position: fixed;
   width: 260px;
@@ -160,9 +174,7 @@ body {
   backdrop-filter: blur(10px);
 }
 
-.login-card h2 {
-  color: #d8a5ff;
-}
+.login-card h2 { color: #d8a5ff; }
 
 .login-card p {
   color: #b8a9c8;
@@ -188,17 +200,26 @@ button {
   50% { background-position: 100%; }
 }
 
+button:disabled {
+  opacity: .6;
+}
+
 .note {
   color: #887b9b;
   font-size: 12px;
   line-height: 1.8;
   margin-top: 25px;
 }
+
+#status {
+  min-height: 24px;
+  color: #d8a5ff;
+  margin-top: 16px;
+}
 </style>
 </head>
 
 <body>
-
 <div class="background"></div>
 <div class="flash"></div>
 <div class="glow"></div>
@@ -213,17 +234,18 @@ button {
 
 <div class="login-card">
   <h2>ربط حسابي</h2>
-
   <p>
-  اربط حساب تيليجرام الشخصي لتتمكن من استخدام خدمات DAHAR BOT.
+  سجّل دخولك عبر Telegram للوصول إلى خدمات DAHAR BOT.
   </p>
 
-  <button onclick="startLink()">
-  ♛ ربط حسابي الشخصي
+  <button id="loginButton" onclick="startLink()">
+  ♛ دخول إلى DAHAR BOT
   </button>
 
+  <p id="status"></p>
+
   <p class="note">
-  تتم حماية بيانات حسابك وتشفير جلسة الاتصال.
+  يتم التحقق من هوية مستخدم Telegram.
   </p>
 </div>
 
@@ -233,17 +255,49 @@ DAHAR BOT © جميع الحقوق محفوظة
 
 <script>
 const app = window.Telegram.WebApp;
-
 app.ready();
 app.expand();
 
-function startLink() {
-  app.showAlert(
-    "ربط الحساب الشخصي قيد التجهيز. لن نطلب رمز الدخول أو كلمة المرور قبل تجهيز نظام ربط آمن."
-  );
+async function startLink() {
+  const button = document.getElementById("loginButton");
+  const status = document.getElementById("status");
+
+  if (!app.initData) {
+    status.textContent = "افتح التطبيق من داخل Telegram أولاً.";
+    return;
+  }
+
+  button.disabled = true;
+  status.textContent = "جارٍ التحقق من هويتك...";
+
+  try {
+    const response = await fetch("/api/auth", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        initData: app.initData
+      })
+    });
+
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      throw new Error(result.message || "فشل التحقق");
+    }
+
+    status.textContent =
+      "أهلاً بك " + result.user.firstName +
+      "، تم التحقق من هويتك بنجاح.";
+
+  } catch (error) {
+    status.textContent = error.message;
+  } finally {
+    button.disabled = false;
+  }
 }
 </script>
-
 </body>
 </html>`);
   });
