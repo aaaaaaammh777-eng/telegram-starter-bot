@@ -2,6 +2,48 @@
 import http from "node:http";
 import { verifyTelegramWebApp } from "./telegram-auth.js";
 import { addUser } from "./database.js";
+
+async function readRequestBody(req) {
+  let body = "";
+  
+  for await (const chunk of req) {
+    body += chunk;
+
+    if (body.length > 16000) {
+      throw new Error("حجم الطلب كبير");
+    }
+  }
+
+  return JSON.parse(body);
+}
+
+function sendJson(res, status, data) {
+  res.writeHead(status, {
+    "Content-Type": "application/json; charset=utf-8"
+  });
+
+  res.end(JSON.stringify(data));
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 export function startWebServer() {
   const server = http.createServer((req, res) => {
     res.writeHead(200, {
