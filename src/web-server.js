@@ -1,3 +1,4 @@
+
 import http from "node:http";
 
 export function startWebServer() {
@@ -6,8 +7,7 @@ export function startWebServer() {
       "Content-Type": "text/html; charset=utf-8"
     });
 
-    res.end(`
-<!DOCTYPE html>
+    res.end(`<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
@@ -15,55 +15,65 @@ export function startWebServer() {
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <title>DAHAR BOT</title>
 <style>
+* { box-sizing: border-box; }
 body {
   margin: 0;
+  padding: 24px 16px;
   background: #090812;
   color: white;
-  font-family: Arial;
+  font-family: Arial, sans-serif;
   text-align: center;
-  padding: 25px 15px;
 }
-h1 { color: #a855f7; margin-top: 35px; }
+h1 { color: #b76aff; margin-top: 30px; }
 p { color: #aaa; }
-.services {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  margin-top: 30px;
-}
-button {
+.plans { margin-top: 30px; display: grid; gap: 15px; }
+.plan {
   background: #191329;
-  color: white;
   border: 1px solid #7135a8;
-  border-radius: 14px;
-  padding: 22px 8px;
-  font-size: 15px;
+  border-radius: 16px;
+  padding: 20px;
 }
+.plan h2 { color: #c084fc; }
+.plan p { line-height: 1.8; }
+.note { font-size: 13px; margin-top: 25px; }
 </style>
 </head>
 <body>
 <h1>DAHAR BOT 💜</h1>
 <p>منصتك الذكية لخدمات تيليجرام</p>
-<div class="services">
-<button>ربط حسابي</button>
-<button>النشر المحدد</button>
-<button>النشر الجماعي</button>
-<button>تحويل النص إلى صوت</button>
-<button>حماية الحسابات</button>
-<button>الإرشادات</button>
+
+<div class="plans">
+  <div class="plan">
+    <h2>VIP</h2>
+    <p>اشتراك لمدة 7 أيام</p>
+  </div>
+
+  <div class="plan">
+    <h2>VIP PLUS</h2>
+    <p>اشتراك لمدة 30 يومًا</p>
+  </div>
+
+  <div class="plan">
+    <h2>LEGENDARY</h2>
+    <p>اشتراك مدى الحياة</p>
+  </div>
 </div>
+
+<p class="note">
+تفعيل العضوية يكون بعد تأكيد الدفع فقط.
+</p>
+
 <script>
 const app = window.Telegram.WebApp;
 app.ready();
 app.expand();
 </script>
 </body>
-</html>
-    `);
+</html>`);
   });
 
   const port = Number(process.env.PORT || 3000);
   server.listen(port, () => {
-    console.log("خادم ويب بوت دحر يعمل على المنفذ", port);
+    console.log("DAHAR BOT Web Server Running:", port);
   });
 }
